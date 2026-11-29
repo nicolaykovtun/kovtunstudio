@@ -105,13 +105,11 @@ googleAnalytics:
   measurementId: G-BYR2MY8W1S
 
 # Заявка уходит в Telegram-бот студии @kovtunstudio_zayavki_bot: имя, контакт,
-# текст задачи, метки рекламы и страница входа. Сервера crm.kovtun.studio больше
-# нет (VPS удален 18.11.2026). Токен виден в коде страниц: это отдельный бот
-# только для заявок, при спаме токен перевыпускается в @BotFather и меняется здесь
-# и в /tools/*.html.
+# текст задачи, метки рекламы и страница входа. С 29.11.2026 страница шлет заявку
+# не в Telegram напрямую, а в прокси на сервере студии (duente.ru/kovtun-lead/send.php):
+# токен бота и получатель хранятся там, в коде сайта их нет. Тот же адрес в /tools/*.html.
 leadCapture:
-  telegramToken: "9056422211:AAFk_KkcHZiLvNjx-0Pb2Xr7AI9k5rsq9ao"
-  telegramChat: "53408809"
+  endpoint: "https://duente.ru/kovtun-lead/send.php?m="
 
 # Подтверждение владения у поисковиков
 verification:

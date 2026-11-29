@@ -206,8 +206,7 @@ import HoverPreview from '../components/HoverPreview.astro';
   />
 
   <script is:inline define:vars={{
-    LEAD_TG_TOKEN: site.leadCapture?.telegramToken || '',
-    LEAD_TG_CHAT: site.leadCapture?.telegramChat || '',
+    LEAD_API: site.leadCapture?.endpoint || '',
     METRIKA_ID: site.metrika.id,
   }}>
     (function () {
@@ -265,11 +264,12 @@ import HoverPreview from '../components/HoverPreview.astro';
       var attribution = readAttribution();
       var FIRST_VISIT = firstVisit();
 
-      /* Отправка заявки в Telegram-бот студии. Возвращает Promise с {ok} —
+      /* Отправка заявки в Telegram-бот студии через прокси на сервере студии
+         (токена бота в коде нет). Возвращает Promise с {ok} —
          форма показывает подтверждение только после ответа Telegram.
          Запрос без своих заголовков, поэтому браузер не делает предварительный OPTIONS. */
       window.kovtunLeadSubmit = function (lead) {
-        if (!LEAD_TG_TOKEN || !LEAD_TG_CHAT) return Promise.resolve({ ok: false });
+        if (!LEAD_API) return Promise.resolve({ ok: false });
         /* ловушка для ботов: поле скрыто от людей, заполненное молча считаем отправленным */
         if (document.querySelector('[data-lead-hp]')?.value) return Promise.resolve({ ok: true });
         return ymClientId().then(function (cid) {
@@ -286,8 +286,8 @@ import HoverPreview from '../components/HoverPreview.astro';
             + 'Имя: ' + ((lead && lead.name) || '—') + '\n'
             + 'Контакт: ' + ((lead && lead.contact) || '—') + '\n\n'
             + ((lead && lead.message) || '') + '\n\n' + tail;
-          var body = new URLSearchParams({ chat_id: LEAD_TG_CHAT, text: text.slice(0, 4000) });
-          return fetch('https://api.telegram.org/bot' + LEAD_TG_TOKEN + '/sendMessage', { method: 'POST', body: body, keepalive: true })
+          var body = new URLSearchParams({ text: text.slice(0, 4000) });
+          return fetch(LEAD_API + 'sendMessage', { method: 'POST', body: body, keepalive: true })
             .then(function (r) { return r.json(); })
             .then(function (j) { return (j && j.ok) ? { ok: true } : { ok: false }; });
         }).catch(function () { return { ok: false }; });

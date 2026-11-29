@@ -741,18 +741,15 @@ $('demo').addEventListener('click', function(){
   toast('Загружен пример: ' + TYPES[t].label.toLowerCase());
 });
 
-/* ---------- Отправка в студию: напрямую в Telegram-бот заявок ----------
-   Сервера crm.kovtun.studio больше нет (VPS удален 18.11.2026). Токен виден в коде страницы:
-   это отдельный бот только для заявок, при спаме токен перевыпускается в @BotFather.
+/* ---------- Отправка в студию: Telegram-бот заявок через прокси на сервере студии ----------
+   С 29.11.2026 токена бота в коде страницы нет: он и получатель хранятся на сервере.
    Запрос без своих заголовков (FormData), поэтому браузер не делает предварительный OPTIONS. */
-var TG_TOKEN = '9056422211:AAFk_KkcHZiLvNjx-0Pb2Xr7AI9k5rsq9ao';
-var TG_CHAT = '53408809';
+var LEAD_API = 'https://duente.ru/kovtun-lead/send.php?m=';
 function tgDoc(name, body, type, caption){
   var fd = new FormData();
-  fd.append('chat_id', TG_CHAT);
   if (caption) fd.append('caption', caption.slice(0, 1000));
   fd.append('document', new Blob([body], {type:type}), name);
-  return fetch('https://api.telegram.org/bot' + TG_TOKEN + '/sendDocument', {method:'POST', body:fd})
+  return fetch(LEAD_API + 'sendDocument', {method:'POST', body:fd})
     .then(function(r){ return r.json(); })
     .then(function(j){ if (!j || !j.ok) throw new Error('tg'); return j; });
 }
