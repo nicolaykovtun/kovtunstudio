@@ -8,11 +8,11 @@
   <meta name="description" content="Два варианта дизайна упаковки DOSE. Поверните коробку, откройте крышку и сравните оформление на объёмной модели.">
   <meta property="og:title" content="DOSE · Масло к завтраку">
   <meta property="og:description" content="Два варианта упаковки в 3D. Откройте коробку и рассмотрите со всех сторон.">
-  <meta property="og:image" content="https://kovtun.studio/dose/v6-studio.jpg">
+  <meta property="og:image" content="https://kovtun.studio/dose/v6-studio.jpg?r=2">
   <meta name="theme-color" content="#ffffff">
   <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="viewer.css">
-  <script defer src="viewer.js"></script>
+  <script defer src="viewer.js?r=2"></script>
 </head>
 <body>
   <header>
@@ -27,7 +27,7 @@
       <div class="dims">100 × 100 × 150 мм</div>
     </div>
     <section class="stage" aria-label="Визуализация коробки">
-      <img id="still" alt="Коробка DOSE" src="v6-closed.jpg">
+      <img id="still" alt="Коробка DOSE" src="v6-closed.jpg?r=2">
       <canvas hidden tabindex="0" aria-label="Модель коробки. Поворачивайте мышью, пальцем или клавишами со стрелками."></canvas>
       <div class="hint" id="hint" aria-live="polite">Загрузка 3D…</div>
       <div id="tools" hidden>
@@ -42,16 +42,16 @@
     <section class="controls" aria-label="Варианты упаковки">
       <h2>Вариант дизайна</h2>
       <div id="design" role="group" aria-label="Вариант дизайна">
-        <button aria-pressed="false"><img src="thumb5.webp" alt="" width="58" height="70">v5</button>
-        <button aria-pressed="true"><img src="thumb6.webp" alt="" width="58" height="70">v6</button>
+        <button aria-pressed="false"><img src="thumb5.webp?r=2" alt="" width="58" height="70">v5</button>
+        <button aria-pressed="true"><img src="thumb6.webp?r=2" alt="" width="58" height="70">v6</button>
       </div>
       <h2>Коробка</h2>
       <div id="state" role="group" aria-label="Состояние коробки">
         <button aria-pressed="true">Закрытая</button><button aria-pressed="false">Открытая</button>
       </div>
-      <a id="pair" href="v6-studio.jpg" target="_blank" rel="noopener">Оба вида рядом <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+      <a id="pair" href="v6-studio.jpg?r=2" target="_blank" rel="noopener">Оба вида рядом <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
     </section>
   </main>
-  <noscript>Для вращения модели включите JavaScript. <a href="v5-studio.jpg">Вариант v5</a> · <a href="v6-studio.jpg">Вариант v6</a></noscript>
+  <noscript>Для вращения модели включите JavaScript. <a href="v5-studio.jpg">Вариант v5</a> · <a href="v6-studio.jpg?r=2">Вариант v6</a></noscript>
 </body>
 </html>

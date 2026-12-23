@@ -7,9 +7,9 @@ function reset(){rot=openBox?0:.49;tilt=openBox?.54:.32;zoom=1;press('angles',op
 function sync(){
  const v='v'+(version+5)
  press('design',version);press('state',openBox)
- if(!ready)still.src=v+(openBox?'-open':'-closed')+'.jpg'
+ if(!ready)still.src=v+(openBox?'-open':'-closed')+'.jpg?r=2'
  still.alt='DOSE '+v+' · '+(openBox?'Открытая':'Закрытая')+' коробка'
- $('#pair').href=v+'-studio.jpg'
+ $('#pair').href=v+'-studio.jpg?r=2'
  const url=new URL(location.href)
  if(version===0)url.searchParams.set('v','5');else url.searchParams.delete('v')
  if(openBox)url.searchParams.set('open','1');else url.searchParams.delete('open')
@@ -38,7 +38,7 @@ cv.addEventListener('webglcontextlost',fallback)
 async function init(){
  const gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:false})
  if(!gl)return fallback()
- const data=await fetch('carton.bin')
+ const data=await fetch('carton.bin?r=2')
  if(!data.ok)throw Error('Missing mesh')
  const flat=new Float32Array(await data.arrayBuffer())
  const geo=[Array.from(flat.slice(1,1+flat[0])),Array.from(flat.slice(1+flat[0]))],program=gl.createProgram()
@@ -55,27 +55,71 @@ void main(){
  float depth=q.y*c-q.z*d;
  gl_Position=vec4(q.x*frame.x,(q.y*d+q.z*c)*frame.y,depth*.23,1.+depth*.105);
 }`)
-shader(gl.FRAGMENT_SHADER,`
-precision highp float;
-varying vec3 N,P;varying vec2 t;varying float mat;
-uniform sampler2D printmap;uniform float opened;
+shader(gl.FRAGMENT_SHADER,`precision highp float;
+varying vec3 N,P;
+varying vec2 t;
+varying float mat;
+uniform sampler2D printmap;
+uniform float opened;
+uniform vec4 angle;
+
+float grain(vec2 xy){
+ vec3 v=fract(vec3(xy.xyx)*vec3(.1031,.1030,.0973));
+ v+=dot(v,v.yzx+33.33);
+ return fract((v.x+v.y)*v.z)-.5;
+}
+float boxDistance(vec2 p, vec2 halfSize, float radius) {
+ vec2 d=abs(p)-halfSize+radius;
+ return length(max(d,0.))+min(max(d.x,d.y),0.)-radius;
+}
 void main(){
+ float a=angle.x, b=angle.y;
  if(mat>3.5){
- vec2 v=max(abs(P.xy)-.493,vec2(0.));
- float a=.34*exp(-length(v)*27.)+.18*exp(-length(v)*6.)+.11*exp(-3.7*dot(P.xy+vec2(.21,-.10),P.xy+vec2(.21,-.10)));
- gl_FragColor=vec4(.20,.13,.06,a);return;}
- vec3 ink=mat<.5?texture2D(printmap,t).rgb:mat<1.5?vec3(.95,.90,.80):mat<2.5?vec3(.93,.92,.9):vec3(.958,.944,.915);
- vec3 normal=normalize(N);
- float l=.775+.205*dot(normal,normalize(vec3(.44,-.64,.71)))+.075*max(0.,dot(normal,normalize(vec3(-.2,-1.,.2))));
- if(opened>.5 && abs(P.x)<.495 && P.z<1.50 && P.y>-.492){
- float ao=clamp(1.48-P.z,0.,1.);l*=1.-.33*ao;
- l*=1.-.13*exp(-max(0.,.49-abs(P.x))*19.)*min(1.,ao*7.);
+   vec2 shadowOffset=vec2(-.34*a+.20*b,.34*b+.20*a);
+   float contact=max(0.,boxDistance(P.xy,vec2(.497),.008));
+   float nearShade=max(0.,boxDistance(P.xy-shadowOffset*.20,vec2(.48),.06));
+   float farShade=max(0.,boxDistance(P.xy-shadowOffset*.74,vec2(.46),.12));
+   float density=.45*exp(-contact*72.)+.19*exp(-contact*12.)
+                 +.14*exp(-nearShade*nearShade*37.)+.11*exp(-farShade*farShade*8.);
+   gl_FragColor=vec4(.155,.106,.065,density);return;
  }
- if(opened<.5 && P.y>-.493 && P.y<-.476 && P.z> .85 && mat<.5){
- float edge=min(.30-abs(P.x),P.z-.895);
- l*=.982-.18*exp(-45.*max(edge,0.));}
- gl_FragColor=vec4(ink*l*vec3(1.018,1.008,.995)+.012,1.);
-}`)
+ // Register the two pieces of artwork on the same fold datum.
+ vec2 uv=t;
+ if(mat<.5 && abs(P.z-1.30)<.058) {
+   float band=1.-smoothstep(.017,.058,abs(P.z-1.30));
+   if(t.y>.49 && t.y<.59)uv.y=mix(t.y,(1018.+(1.30-P.z)*455.3333)/1919.,band);
+   if(opened<.5 && t.y<.245 && t.x<.282)uv.y=mix(t.y,(377.+(P.z-1.30)*455.3333)/1919.,band);
+ }
+ vec3 ink=mat<.5?texture2D(printmap,uv).rgb:mat<1.5?vec3(.95,.90,.80):mat<2.5?vec3(.93,.92,.9):vec3(.958,.944,.915);
+ vec3 q=vec3(a*P.x-b*P.y,b*P.x+a*P.y,P.z);
+ vec3 n=normalize(N);
+ if(mat<.5 && abs(P.x)>.494 && abs(P.y)>.494 && abs(n.z)<.1) n*=sign(dot(n.xy,q.xy));
+ vec3 key=vec3(2.4,-3.6,4.0)-q;
+ vec3 L=normalize(key), V=normalize(vec3(0.,-9.5*angle.z,.82+9.5*angle.w)-q);
+ vec3 H=normalize(L+V);
+ float light=.723+.308*max(0.,dot(n,L))+.071*max(0.,dot(n,normalize(vec3(-2.,-.8,1.))));
+ light+=.075*(P.z-.72)-.046*q.x;
+ float spec=.043*pow(max(0.,dot(n,H)),17.)+.014*pow(1.-abs(dot(n,V)),3.);
+ float ao=1.-.088*exp(-P.z*27.);
+ if(opened>.5 && abs(P.x)<.495 && P.z<1.50 && P.y>-.492){
+   float depth=clamp(1.50-P.z,0.,1.5);
+   ao*=1.-.39*(1.-exp(-depth*1.85));
+   ao*=1.-.17*exp(-max(0.,.49-abs(P.x))*14.)*smoothstep(0.,.24,depth);
+   ao*=1.-.09*exp(-max(0.,.486-P.y)*20.)*smoothstep(.988,1.,abs(n.x));
+   spec*=.45;
+ }
+ // Only the printed tuck flap receives the shadow of the front cutout.
+ if(opened<.5 && mat<.5 && t.y<.245 && t.x<.282 && n.z<.1){
+   float edge=max(0.,-boxDistance(vec2(P.x,P.z-1.383),vec2(.2965,.485),.078));
+   float side=clamp(.52+P.x,0.,1.);
+   ao*=.988-(.13+.14*side)*exp(-edge*123.)-.055*exp(-edge*36.);
+ }
+ float tooth=grain(floor(vec2(P.x+P.y,P.z+P.y*.63)*930.));
+ float satin=1.+.013*tooth;
+ vec3 rgb=ink*light*vec3(1.012,1.004,.992)*satin+spec;
+ gl_FragColor=vec4(rgb*ao,1.);
+}
+`)
 gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program)
 const U=s=>gl.getUniformLocation(program,s),A=U('angle'),F=U('frame'),O=U('opened')
 const bu=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bu)
