@@ -38,7 +38,7 @@ cv.addEventListener('webglcontextlost',fallback)
 async function init(){
  const gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:false})
  if(!gl)return fallback()
- const data=await fetch('carton.bin?r=2')
+ const data=await fetch('carton.bin?r=3')
  if(!data.ok)throw Error('Missing mesh')
  const flat=new Float32Array(await data.arrayBuffer())
  const geo=[Array.from(flat.slice(1,1+flat[0])),Array.from(flat.slice(1+flat[0]))],program=gl.createProgram()
