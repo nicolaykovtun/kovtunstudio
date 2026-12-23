@@ -7,9 +7,9 @@ function reset(){rot=openBox?0:.49;tilt=openBox?.54:.32;zoom=1;press('angles',op
 function sync(){
  const v='v'+(version+5)
  press('design',version);press('state',openBox)
- if(!ready)still.src=v+(openBox?'-open':'-closed')+'.jpg?r=2'
+ if(!ready)still.src=v+(openBox?'-open':'-closed')+'.jpg?r=3'
  still.alt='DOSE '+v+' · '+(openBox?'Открытая':'Закрытая')+' коробка'
- $('#pair').href=v+'-studio.jpg?r=2'
+ $('#pair').href=v+'-studio.jpg?r=3'
  const url=new URL(location.href)
  if(version===0)url.searchParams.set('v','5');else url.searchParams.delete('v')
  if(openBox)url.searchParams.set('open','1');else url.searchParams.delete('open')
