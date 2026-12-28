@@ -1,25 +1,24 @@
 'use strict';
 const $=s=>document.querySelector(s),cv=$('canvas'),still=$('#still'),msg=$('#hint')
 const query=new URLSearchParams(location.search)
-let version=query.get('v')==='5'?0:1,openBox=+(query.get('open')==='1'),rot,tilt,zoom,ready=false,render=()=>{},timer
+let openBox=+(query.get('open')==='1'),rot,tilt,zoom,ready=false,render=()=>{},timer
 function press(id,i){Array.from($('#'+id).children).forEach((el,k)=>el.setAttribute('aria-pressed',String(i===k)))}
 function reset(){rot=openBox?0:.49;tilt=openBox?.54:.32;zoom=1;press('angles',openBox?0:3)}
 function sync(){
- const v='v'+(version+5)
- press('design',version);press('state',openBox)
- if(!ready)still.src=v+(openBox?'-open':'-closed')+'.jpg?r=3'
- still.alt='DOSE '+v+' · '+(openBox?'Открытая':'Закрытая')+' коробка'
- $('#pair').href=v+'-studio.jpg?r=3'
+ const v='v8'
+ press('state',openBox)
+ if(!ready)still.src=v+(openBox?'-open':'-closed')+'.jpg?r=4'
+ still.alt='DOSE · '+(openBox?'Открытая':'Закрытая')+' коробка'
+ $('#pair').href=v+'-studio.jpg?r=4'
  const url=new URL(location.href)
- if(version===0)url.searchParams.set('v','5');else url.searchParams.delete('v')
+ url.searchParams.delete('v')
  if(openBox)url.searchParams.set('open','1');else url.searchParams.delete('open')
  if(url.href!==location.href)history.replaceState(null,'',url)
  render()
 }
 const limit=(z,a,b)=>Math.max(a,Math.min(b,z))
 function scale(f){zoom=limit(zoom*f,.68,2.4);render()}
-for(const id of ['design','state','angles','tools'])Array.from($('#'+id).children).forEach((b,i)=>b.onclick=()=>{
- if(id==='design')version=i
+for(const id of ['state','angles','tools'])Array.from($('#'+id).children).forEach((b,i)=>b.onclick=()=>{
  if(id==='state'){openBox=i;reset()}
  if(id==='angles'){rot=[0,Math.PI/2,Math.PI,.56][i];tilt=i===3?.34:(openBox?.46:.08);zoom=1;press('angles',i)}
  if(id==='tools'){if(i===2)reset();else scale(i?1/1.14:1.14)}
@@ -129,19 +128,19 @@ const meshes=geo.map(g=>new Float32Array(plane.concat(g)))
 const textures=[]
 gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0)
 function draw(){
- for(const [id,k] of [['design',version],['state',openBox]])Array.from($('#'+id).children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===k)))
+ for(const [id,k] of [['state',openBox]])Array.from($('#'+id).children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===k)))
  if(!ready)return
  let dpi=Math.min(3,Math.max(1.6,devicePixelRatio||1)),w=Math.round(cv.clientWidth*dpi),h=Math.round(cv.clientHeight*dpi)
  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h)}
  const size=zoom*Math.min(w/1.78,h/(openBox?2.50:2.18))*2
- gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.bindTexture(gl.TEXTURE_2D,textures[version]);gl.bufferData(gl.ARRAY_BUFFER,meshes[openBox],gl.STATIC_DRAW)
+ gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.bindTexture(gl.TEXTURE_2D,textures[0]);gl.bufferData(gl.ARRAY_BUFFER,meshes[openBox],gl.STATIC_DRAW)
  gl.uniform4f(A,Math.cos(rot),Math.sin(rot),Math.cos(tilt),Math.sin(tilt));gl.uniform3f(F,size/w,size/h,openBox?1:.72);gl.uniform1f(O,openBox)
  gl.drawArrays(gl.TRIANGLES,0,meshes[openBox].length/9)
 }
 
 const ext=gl.getExtension('EXT_texture_filter_anisotropic')
-await Promise.all([5,6].map(async(v,i)=>{
- const img=new Image();img.src='v'+v+'.webp';await img.decode()
+await Promise.all([8].map(async(v,i)=>{
+ const img=new Image();img.src='v'+v+'.webp?r=4';await img.decode()
  const tmp=document.createElement('canvas');tmp.width=tmp.height=2048
  tmp.getContext('2d').drawImage(img,0,0,2048,2048)
  const tx=textures[i]=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx)
