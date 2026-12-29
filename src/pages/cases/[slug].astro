@@ -708,7 +708,7 @@ const cta = config.cta ?? {
                     верх списка работ стоят в одной строке сетки, на одной высоте. */}
                 <div class="case-credits">
                   <dl>
-                    <div><dt>Клиент</dt><dd>{c.client}</dd></div>
+                    <div><dt>{c.clientLabel ?? 'Клиент'}</dt><dd>{c.client}</dd></div>
                     {c.location && <div><dt>Город</dt><dd>{c.location}</dd></div>}
                     {c.year && <div><dt>Год</dt><dd>{c.year}</dd></div>}
                     {c.credits.map((credit: any) => (

@@ -184,6 +184,8 @@ const cases = defineCollection({
     segment: z.string(),
     segmentLabel: z.string(),
     client: z.string(),
+    /** Подпись строки с клиентом, когда «Клиент» неверно: например, «Бренд». */
+    clientLabel: z.string().optional(),
     year: z.union([z.number(), z.string()]).transform(String),
     location: z.string().optional(),
     accent: z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'accent должен быть HEX вида #RRGGBB'),

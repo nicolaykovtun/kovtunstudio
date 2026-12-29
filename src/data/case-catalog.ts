@@ -11,6 +11,7 @@ export const caseCatalogOrder = [
   'brand-micking',
   'identity-alaska',
   'packaging-alaska',
+  'identity-topfils',
   'identity-trubovarnya',
   'website-trubovarnya',
   'identity-sila-car',
