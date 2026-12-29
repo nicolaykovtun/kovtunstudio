@@ -247,6 +247,9 @@ const cases = defineCollection({
             items: z.array(relatedItem).min(1),
           })
           .optional(),
+        // Заголовок блока «Задача». Без него шаблон пишет «С чем пришел клиент»:
+        // задавать там, где работа сделана не по заказу.
+        taskTitle: z.string().optional(),
         resultTitle: z.string().optional(),
         // Вводка к блоку «Результат». Публичный текст, в отличие от
         // internalNotes: лежит рядом с resultTitle, чтобы заголовок

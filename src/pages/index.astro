@@ -128,16 +128,18 @@ const sphereLabel: Record<string, string> = Object.fromEntries(
   taxonomy.spheres.map((s: any) => [s.key, s.label]),
 );
 const sphereMap = new Map<string, { key: string; label: string; count: number; clients: string[] }>();
-const addToSphere = (key: string | undefined, client: string) => {
+const addToSphere = (key: string | undefined, client?: string) => {
   if (!key || !sphereLabel[key]) return;
   if (!sphereMap.has(key)) sphereMap.set(key, { key, label: sphereLabel[key], count: 0, clients: [] });
   const s = sphereMap.get(key)!;
   s.count += 1;
-  if (!s.clients.includes(client)) s.clients.push(client);
+  if (client && !s.clients.includes(client)) s.clients.push(client);
 };
 for (const c of legacyCases) addToSphere(c.sphereKey, c.name);
 for (const entry of editorialEntries) {
-  addToSphere(sphereBySegment[entry.data.segment] ?? entry.data.segment, entry.data.client);
+  addToSphere(sphereBySegment[entry.data.segment] ?? entry.data.segment,
+    // clientLabel значит, что работа сделана не для клиента: в счет идет, в список заказчиков нет.
+    entry.data.clientLabel ? undefined : entry.data.client);
 }
 // Превью под курсором: у сферы своей картинки нет, показываем обложку первого
 // ее кейса по канону каталога — того же, что стоит первым в портфолио.

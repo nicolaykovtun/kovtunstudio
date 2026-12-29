@@ -122,6 +122,7 @@ function configFromGallery(c: any): EditorialCaseConfig {
       ...(gallery.cover.video ? { video: `${root}/video/${gallery.cover.video}` } : {}),
     },
     story,
+    taskTitle: gallery.taskTitle,
     resultTitle: gallery.resultTitle,
     resultIntro: gallery.resultIntro,
     groups,
